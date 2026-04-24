@@ -1,30 +1,9 @@
-"""
-app/app.py
-----------
-Flask REST API that serves the trained model for real-time genre prediction.
-
-Endpoints:
-  GET  /health           → {"status": "ok"}
-  POST /predict          → {"genre": "drama", "confidence": 0.87, "top5": [...]}
-  POST /predict_batch    → [{"genre": ..., "confidence": ...}, ...]
-
-Run:
-    python app/app.py
-    # or with Flask CLI:
-    flask --app app/app.py run
-
-Example curl:
-    curl -X POST http://127.0.0.1:5000/predict \
-         -H "Content-Type: application/json" \
-         -d '{"title": "The Dark Knight", "description": "A masked vigilante fights crime in Gotham City."}'
-"""
-
 import os
 import sys
 import joblib
 from flask import Flask, request, jsonify
 
-# Allow sibling imports
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from preprocessing import clean_text
@@ -34,7 +13,6 @@ MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
 
 app = Flask(__name__)
 
-# ── Load artefacts at startup ─────────────────────────────────────────────────
 print("[app] Loading model artefacts …")
 try:
     clf = joblib.load(os.path.join(MODEL_DIR, "genre_classifier.pkl"))
@@ -53,7 +31,6 @@ def _predict_single(title: str, description: str) -> dict:
     cleaned = clean_text(combined)
     X = vectorizer.transform([cleaned])
 
-    # Use predict_proba if available (LR), else predict (SVC)
     if hasattr(clf, "predict_proba"):
         probs = clf.predict_proba(X)[0]
         top_idx = probs.argsort()[::-1][:5]
@@ -70,9 +47,6 @@ def _predict_single(title: str, description: str) -> dict:
         top5 = [{"genre": best_genre, "confidence": confidence}]
 
     return {"genre": best_genre, "confidence": confidence, "top5": top5}
-
-
-# ── Routes ───────────────────────────────────────────────────────────────────
 
 
 @app.route("/health", methods=["GET"])

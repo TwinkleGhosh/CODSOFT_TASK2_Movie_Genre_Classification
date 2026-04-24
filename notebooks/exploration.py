@@ -1,15 +1,3 @@
-"""
-notebooks/exploration.py
-------------------------
-Exploratory Data Analysis (EDA) for the Movie Genre Classification dataset.
-Run this script to generate charts saved in outputs/.
-
-Insights generated:
-  1. Genre distribution bar chart
-  2. Description length distribution
-  3. Top TF-IDF keywords per genre (top 5 genres)
-"""
-
 import os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -34,7 +22,7 @@ df = load_train("data/train_data.txt")
 df = preprocess_dataframe(df)
 df["desc_length"] = df["description"].apply(lambda x: len(x.split()))
 
-# ── 1. Genre distribution ────────────────────────────────────────────────────
+
 genre_counts = df["genre"].value_counts()
 fig, ax = plt.subplots(figsize=(14, 6))
 genre_counts.plot(kind="bar", ax=ax, color="steelblue", edgecolor="white")
@@ -48,7 +36,6 @@ plt.savefig(path, dpi=150)
 plt.close()
 print(f"Saved → {path}")
 
-# ── 2. Description length ────────────────────────────────────────────────────
 fig, ax = plt.subplots(figsize=(10, 5))
 ax.hist(df["desc_length"], bins=60, color="teal", edgecolor="white")
 ax.set_title("Description Length Distribution (word count)", fontsize=14)
@@ -60,7 +47,6 @@ plt.savefig(path, dpi=150)
 plt.close()
 print(f"Saved → {path}")
 
-# ── 3. Top TF-IDF keywords per genre ─────────────────────────────────────────
 TOP_GENRES = genre_counts.head(5).index.tolist()
 fig, axes = plt.subplots(1, len(TOP_GENRES), figsize=(18, 5), sharey=False)
 
@@ -69,7 +55,7 @@ for ax, genre in zip(axes, TOP_GENRES):
     tfidf = TfidfVectorizer(max_features=3000, ngram_range=(1, 1))
     tfidf.fit_transform(corpus)
     scores = dict(zip(tfidf.get_feature_names_out(), tfidf.idf_))
-    top_words = sorted(scores, key=scores.get)[:15]  # lowest IDF = most genre-specific
+    top_words = sorted(scores, key=scores.get)[:15]
     top_scores = [scores[w] for w in top_words]
     ax.barh(top_words, top_scores, color="coral")
     ax.set_title(genre.capitalize(), fontsize=11)

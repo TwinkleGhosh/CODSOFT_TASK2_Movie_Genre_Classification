@@ -24,21 +24,17 @@ def train(
 ):
     os.makedirs(model_dir, exist_ok=True)
 
-    # 1. Load
     print("\n=== Step 1: Loading data ===")
     df = load_train(train_path)
 
-    # 2. Preprocess
     print("\n=== Step 2: Preprocessing ===")
     df = preprocess_dataframe(df)
 
-    # 3. Encode labels
     print("\n=== Step 3: Encoding labels ===")
     le = LabelEncoder()
     df["label"] = le.fit_transform(df["genre"])
     joblib.dump(le, os.path.join(model_dir, "label_encoder.pkl"))
 
-    # 4. Features
     print("\n=== Step 4: TF-IDF ===")
     vectorizer = build_vectorizer(max_features=max_features)
 
@@ -55,14 +51,12 @@ def train(
 
     joblib.dump(vectorizer, os.path.join(model_dir, "tfidf_vectorizer.pkl"))
 
-    # 5. Train
     print("\n=== Step 5: Training ===")
     model = build_logistic_regression(C=C)
     model.fit(X_train_tfidf, y_train)
 
     joblib.dump(model, os.path.join(model_dir, "genre_classifier.pkl"))
 
-    # 6. Evaluate
     print("\n=== Step 6: Evaluation ===")
     y_pred = model.predict(X_val_tfidf)
     report = classification_report_df(y_val, y_pred, le)

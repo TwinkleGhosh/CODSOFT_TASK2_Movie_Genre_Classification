@@ -1,16 +1,3 @@
-"""
-evaluate.py
------------
-Evaluation utilities:
-  - classification_report_df  : per-genre precision / recall / F1
-  - print_report              : pretty console table
-  - evaluate_on_test          : loads test set + ground truth and scores
-  - plot_confusion_matrix     : saves a heatmap PNG to outputs/
-
-Run standalone to score on the test set (requires trained artefacts):
-    python src/evaluate.py
-"""
-
 import os
 import sys
 import joblib
@@ -18,7 +5,7 @@ import numpy as np
 import pandas as pd
 import matplotlib
 
-matplotlib.use("Agg")  # non-interactive backend for servers
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -32,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 
 def classification_report_df(y_true, y_pred, label_encoder):
-    """Return per-class metrics as a sorted DataFrame."""
+
     report = classification_report(
         y_true,
         y_pred,
@@ -41,7 +28,7 @@ def classification_report_df(y_true, y_pred, label_encoder):
         zero_division=0,
     )
     df = pd.DataFrame(report).T
-    # Keep only per-class rows (drop avg rows)
+
     df = df[df.index.isin(label_encoder.classes_)]
     df = df.sort_values("f1-score", ascending=False)
     df["support"] = df["support"].astype(int)
@@ -104,12 +91,10 @@ def evaluate_on_test(
 
     print("\n=== Evaluating on Test Set ===")
 
-    # Load artefacts
     clf = joblib.load(os.path.join(model_dir, "genre_classifier.pkl"))
     vectorizer = load_vectorizer(os.path.join(model_dir, "tfidf_vectorizer.pkl"))
     le = joblib.load(os.path.join(model_dir, "label_encoder.pkl"))
 
-    # Load & preprocess test data
     test_df = load_test(test_path)
     solution_df = load_solution(solution_path)
     test_df = preprocess_dataframe(test_df)
@@ -117,10 +102,8 @@ def evaluate_on_test(
     X_test = vectorizer.transform(test_df["clean_description"])
     y_pred = clf.predict(X_test)
 
-    # Map solution genres → encoded labels
     y_true = le.transform(solution_df["genre"].str.lower())
 
-    # Report
     acc = accuracy_score(y_true, y_pred)
     print(f"\nTest Accuracy: {acc:.4f} ({acc*100:.2f}%)")
 
@@ -131,7 +114,6 @@ def evaluate_on_test(
 
     plot_confusion_matrix(y_true, y_pred, le, output_dir)
 
-    # Save predictions
     os.makedirs(output_dir, exist_ok=True)
     test_df["predicted_genre"] = le.inverse_transform(y_pred)
     test_df[["id", "title", "predicted_genre"]].to_csv(

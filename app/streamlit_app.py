@@ -3,9 +3,7 @@ import joblib
 import os
 import numpy as np
 
-# -------------------------------
-# Paths
-# -------------------------------
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "..", "models")
 
@@ -14,9 +12,6 @@ VECTORIZER_PATH = os.path.join(MODEL_DIR, "tfidf_vectorizer.pkl")
 LABEL_ENCODER_PATH = os.path.join(MODEL_DIR, "label_encoder.pkl")
 
 
-# -------------------------------
-# Load artifacts
-# -------------------------------
 @st.cache_resource
 def load_artifacts():
     model = joblib.load(MODEL_PATH)
@@ -28,30 +23,22 @@ def load_artifacts():
 model, vectorizer, label_encoder = load_artifacts()
 
 
-# -------------------------------
-# Prediction function
-# -------------------------------
 def predict_genre(title, description):
     text = title + " " + description
     X = vectorizer.transform([text])
 
     probs = model.predict_proba(X)[0]
 
-    # Top prediction
     top_idx = np.argmax(probs)
     genre = label_encoder.inverse_transform([top_idx])[0]
     confidence = probs[top_idx]
 
-    # Top 5 predictions
     top_indices = probs.argsort()[-5:][::-1]
     top5 = [(label_encoder.inverse_transform([i])[0], probs[i]) for i in top_indices]
 
     return genre, confidence, top5
 
 
-# -------------------------------
-# UI
-# -------------------------------
 st.set_page_config(page_title="Movie Genre Classifier", page_icon="🎬")
 
 st.title("🎬 Movie Genre Classifier")
